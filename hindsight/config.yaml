@@ -84,13 +84,13 @@ schema:
   log_level: list(debug|info|warning|error)
   control_plane: bool
   control_plane_port: port
-  consolidation_reserved_slots: int(1..8)?
-  consolidation_llm_parallelism: int(1..32)?
-  consolidation_max_memories_per_round: int(0..1000)?
+  consolidation_reserved_slots: int(1,8)?
+  consolidation_llm_parallelism: int(1,32)?
+  consolidation_max_memories_per_round: int(0,1000)?
 slug: hindsight
 startup: services
 udev: true
 url: https://github.com/Deepdelver/hindsight-haos
-version: "1.2.29"
+version: "1.2.30"
 watchdog: "http://[HOST]:[PORT:8888]/health"
 webui: "http://[HOST]:[PORT:9999]"
