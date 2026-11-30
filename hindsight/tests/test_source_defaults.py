@@ -18,7 +18,10 @@ neutered between starts by an injected `exit 0`.
 
 It also guards the release metadata: versions.json, both pins in the
 Dockerfile, the add-on version and the consolidation-incident troubleshooting
-sections in README/DOCS must agree.
+sections in README/DOCS must agree. The API install line must also keep the
+`openai<3` pin and the build-time `httpx2` assertion: openai 3.x depends on
+httpx2 and rejects the `httpx.Timeout` objects hindsight-api passes, which
+crashed the dataplane at startup in 1.2.30.
 
 No third-party deps: parses the small options/schema blocks with string checks
 and exercises the shim with stdlib subprocesses.
@@ -594,12 +597,36 @@ def main() -> int:
     )
     if extras_line is None:
         errors.append("Dockerfile no longer pins hindsight-api-slim extras")
-    elif not (
-        extras_line.startswith('"hindsight-api-slim[local-llm,local-onnx]==')
-        and extras_line.endswith('"')
-    ):
+    else:
+        # The install line also carries the openai pin and a shell
+        # continuation, so check the extras spec itself, not the whole line.
+        specs = re.findall(r'"[^"]+"', extras_line)
+        extras_spec = specs[0].strip('"') if specs else ""
+        if not re.fullmatch(
+            r"hindsight-api-slim\[local-llm,local-onnx\]==[0-9][0-9A-Za-z.\-]*",
+            extras_spec,
+        ):
+            errors.append(
+                f"hindsight-api-slim must pin [local-llm,local-onnx] extras, got {extras_line!r}"
+            )
+
+    # openai must stay below 3.x. openai 3.x depends on httpx2, whose client
+    # rejects the httpx.Timeout objects hindsight-api passes, so the dataplane
+    # crashed five times at startup and s6 gave up (see CHANGELOG 1.2.31).
+    # hindsight-api allows openai>=1.66.0 and litellm allows <4.0.0, so a <3
+    # pin resolves.
+    openai_pin = re.search(r'"openai<([0-9]+(?:\.[0-9]+)*)"', docker)
+    if not openai_pin:
         errors.append(
-            f"hindsight-api-slim must pin [local-llm,local-onnx] extras, got {extras_line!r}"
+            "Dockerfile must pin openai below 3.x; openai 3.x requires httpx2 "
+            "and crashes the dataplane"
+        )
+    elif int(openai_pin.group(1).split(".")[0]) > 3:
+        errors.append(f"openai pin admits 3.x, got 'openai<{openai_pin.group(1)}'")
+    if "import httpx2" not in docker:
+        errors.append(
+            "Dockerfile must assert httpx2 stays out of the API venv, so the "
+            "failure is a red build instead of a dead dataplane"
         )
     if "postgresql-15" not in docker:
         errors.append("Dockerfile must keep installing PostgreSQL 15")
