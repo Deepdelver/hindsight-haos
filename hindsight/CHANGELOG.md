@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.31
+
+- Pin `openai<3` in the API venv. `hindsight-api-slim==1.3.0` only requires `openai>=1.66.0` and `litellm` allows `<4.0.0`, so a build made after 2026-11-30 resolved openai 3.x, which depends on `httpx2`. The openai client then rejects the `httpx.Timeout` object hindsight-api hands it: `TypeError: Invalid timeout: expected a number, None, a tuple or httpx2.Timeout, got <class 'httpx.Timeout'>`. `/etc/services.d/hindsight/run` crashed five times and s6 gave up, so the app installed but never served `/health` — the 1.2.28 image from 2026-11-29 was unaffected because it was built against openai 2.x. The build now also fails fast if `httpx2` still reaches the venv, so this shows up as a red build instead of a silently dead dataplane. openai 2.54.0 is the newest 2.x release and depends on plain `httpx<1`.
+
 ## 1.2.26
 
 - Expose a dedicated consolidation-LLM route in expert mode: `consolidation_llm_provider`, `consolidation_llm_model`, `consolidation_llm_base_url` and `consolidation_llm_api_key` map to Hindsight 1.3.0's `HINDSIGHT_API_CONSOLIDATION_LLM_*` variables. Verified against the local 1.3.0 configuration reference and `hindsight_api/config.py` — each variable falls back to its normal `HINDSIGHT_API_LLM_*` counterpart when unset. All four options default to `""`, so an upgrade writes no new variable and keeps today's routing. `simple` mode resets them to empty, so a stored expert value cannot turn a local-only install into a remote caller. This is an operational throughput fix for the pending-consolidation backlog, not a recall/capture fix; the model recommendation must be measured on the real 52,758-character prompt (no measured model finished inside 240 s here, so no "fast" claim is made). Regression coverage: `test_source_defaults.py` checks the four empty defaults and schema types, and `test_continit_providers.py` covers present, partial, absent and simple-mode mapping (cases h–k). Upstream pins stay at 1.3.0.

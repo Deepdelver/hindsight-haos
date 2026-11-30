@@ -2,7 +2,7 @@ arch:
   - aarch64
   - amd64
 backup: cold
-description: 'Hindsight AI Memory by Deepdelver — persistent agent memory (retain, recall, reflect) shared via MCP. Official project: https://hindsight.vectorize.io'
+description: "Hindsight AI Memory by Deepdelver — persistent agent memory (retain, recall, reflect) shared via MCP. Official project: https://hindsight.vectorize.io"
 environment:
   HINDSIGHT_API_HOST: 0.0.0.0
   HINDSIGHT_API_PORT: "8888"
@@ -91,6 +91,6 @@ slug: hindsight
 startup: services
 udev: true
 url: https://github.com/Deepdelver/hindsight-haos
-version: "1.2.30"
+version: "1.2.31"
 watchdog: "http://[HOST]:[PORT:8888]/health"
 webui: "http://[HOST]:[PORT:9999]"

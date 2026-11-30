@@ -58,12 +58,20 @@ RUN \
 # - local-llm: built-in llama.cpp LLM (no API key, GGUF auto-downloaded on first run)
 # - local-onnx: in-process ONNX embeddings and reranker (no API key)
 # Installed into a dedicated venv so it never conflicts with system python.
+# Pin openai below 3.0. openai 3.x depends on httpx2 and its client rejects the
+# httpx.Timeout objects hindsight-api passes, so the dataplane dies at startup
+# with "TypeError: Invalid timeout: ... got <class 'httpx.Timeout'>" and s6 gives
+# up after five crashes. hindsight-api-slim only requires openai>=1.66.0 and
+# litellm allows <4.0.0, so without this pin a fresh build resolves 3.x and the
+# app installs successfully but never serves /health.
 RUN \
     echo "Installing hindsight-api-slim with local model support" && \
     python3 -m venv /opt/hindsight-venv && \
     /opt/hindsight-venv/bin/pip install --no-cache-dir --upgrade pip && \
     /opt/hindsight-venv/bin/pip install --no-cache-dir \
-        "hindsight-api-slim[local-llm,local-onnx]==1.3.0"
+        "hindsight-api-slim[local-llm,local-onnx]==1.3.0" \
+        "openai<3" && \
+    ! /opt/hindsight-venv/bin/python -c "import httpx2"
 
 # Control Plane: Next.js standalone bundle, shipped as an npm package.
 # Node 22 matches the major the upstream image builds with.
