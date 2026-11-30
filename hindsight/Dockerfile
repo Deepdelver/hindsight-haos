@@ -63,15 +63,16 @@ RUN \
 # with "TypeError: Invalid timeout: ... got <class 'httpx.Timeout'>" and s6 gives
 # up after five crashes. hindsight-api-slim only requires openai>=1.66.0 and
 # litellm allows <4.0.0, so without this pin a fresh build resolves 3.x and the
-# app installs successfully but never serves /health.
+# app installs successfully but never serves /health. httpx2 itself is expected
+# in the venv (mcp/fastmcp pull it); only openai's use of it breaks the dataplane,
+# so the pin — not the presence of httpx2 — is what the build depends on.
 RUN \
     echo "Installing hindsight-api-slim with local model support" && \
     python3 -m venv /opt/hindsight-venv && \
     /opt/hindsight-venv/bin/pip install --no-cache-dir --upgrade pip && \
     /opt/hindsight-venv/bin/pip install --no-cache-dir \
         "hindsight-api-slim[local-llm,local-onnx]==1.3.0" \
-        "openai<3" && \
-    ! /opt/hindsight-venv/bin/python -c "import httpx2"
+        "openai<3"
 
 # Control Plane: Next.js standalone bundle, shipped as an npm package.
 # Node 22 matches the major the upstream image builds with.

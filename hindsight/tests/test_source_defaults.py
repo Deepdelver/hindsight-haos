@@ -19,9 +19,10 @@ neutered between starts by an injected `exit 0`.
 It also guards the release metadata: versions.json, both pins in the
 Dockerfile, the add-on version and the consolidation-incident troubleshooting
 sections in README/DOCS must agree. The API install line must also keep the
-`openai<3` pin and the build-time `httpx2` assertion: openai 3.x depends on
-httpx2 and rejects the `httpx.Timeout` objects hindsight-api passes, which
-crashed the dataplane at startup in 1.2.30.
+`openai<3` pin: openai 3.x depends on httpx2 and rejects the `httpx.Timeout`
+objects hindsight-api passes, which crashed the dataplane at startup in 1.2.30.
+`httpx2` in the venv is expected (mcp/fastmcp pull it), so only the pin is
+enforced.
 
 No third-party deps: parses the small options/schema blocks with string checks
 and exercises the shim with stdlib subprocesses.
@@ -623,11 +624,6 @@ def main() -> int:
         )
     elif int(openai_pin.group(1).split(".")[0]) > 3:
         errors.append(f"openai pin admits 3.x, got 'openai<{openai_pin.group(1)}'")
-    if "import httpx2" not in docker:
-        errors.append(
-            "Dockerfile must assert httpx2 stays out of the API venv, so the "
-            "failure is a red build instead of a dead dataplane"
-        )
     if "postgresql-15" not in docker:
         errors.append("Dockerfile must keep installing PostgreSQL 15")
 
