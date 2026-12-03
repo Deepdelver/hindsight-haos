@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.32
+
+- Bump upstream pins from 1.3.0 to 1.3.1: `hindsight-api-slim[local-llm,local-onnx]==1.3.1` (PyPI) and `@vectorize-io/hindsight-control-plane@1.3.1` (npm). GitHub release `v1.3.1` published 2026-12-02T14:51:08Z. No add-on config or runtime behavior changes; wait for `/health` after update.
+
 ## 1.2.31
 
 - Pin `openai<3` in the API venv. `hindsight-api-slim==1.3.0` only requires `openai>=1.66.0` and `litellm` allows `<4.0.0`, so a build made after 2026-11-30 resolved openai 3.x, which depends on `httpx2`. The openai client then rejects the `httpx.Timeout` object hindsight-api hands it: `TypeError: Invalid timeout: expected a number, None, a tuple or httpx2.Timeout, got <class 'httpx.Timeout'>`. `/etc/services.d/hindsight/run` crashed five times and s6 gave up, so the app installed but never served `/health` — the 1.2.28 image from 2026-11-29 was unaffected because it was built against openai 2.x. openai 2.54.0 is the newest 2.x release and depends on plain `httpx<1`. `httpx2` stays in the venv regardless, because `mcp`/`fastmcp` require it; that is harmless, so only the openai pin is enforced (the first attempt also asserted the absence of `httpx2` and failed its own build).

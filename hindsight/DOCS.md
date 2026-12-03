@@ -40,10 +40,10 @@ Addon created and maintained by [Deepdelver](https://github.com/Deepdelver). Hin
 
 ## Version compatibility
 
-This add-on pins both upstream components to **1.3.0**:
-`hindsight-api-slim[local-llm,local-onnx]==1.3.0` from PyPI and
-`@vectorize-io/hindsight-control-plane@1.3.0` from npm. Both 1.3.0 packages were
-published on 2026-11-24 from the same upstream `Release v1.3.0` commit
+This add-on pins both upstream components to **1.3.1**:
+`hindsight-api-slim[local-llm,local-onnx]==1.3.1` from PyPI and
+`@vectorize-io/hindsight-control-plane@1.3.1` from npm. The 1.3.1 packages were
+published from the upstream `v1.3.1` release (2026-12-02)
 (`937886199e0e…`). API and Control Plane must stay in sync — a mismatch causes
 404s and empty memory tabs. The pair is recorded in `hindsight/versions.json` and
 compared daily by `scripts/check_versions.py`. No configuration key was removed or
