@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.33
+
+- Bump upstream pins from 1.3.1 to 1.3.2: `hindsight-api-slim[local-llm,local-onnx]==1.3.2` (PyPI, published 2026-12-10T16:59:03Z) and `@vectorize-io/hindsight-control-plane@1.3.2` (npm, gitHead a37f1f3). GitHub API release metadata was not readable from this runtime (unauthenticated rate/endpoint limit), but both package registries confirm 1.3.2. No add-on config or runtime behavior changes; wait for `/health` after update.
+
 ## 1.2.32
 
 - Bump upstream pins from 1.3.0 to 1.3.1: `hindsight-api-slim[local-llm,local-onnx]==1.3.1` (PyPI) and `@vectorize-io/hindsight-control-plane@1.3.1` (npm). GitHub release `v1.3.1` published 2026-12-02T14:51:08Z. No add-on config or runtime behavior changes; wait for `/health` after update.
